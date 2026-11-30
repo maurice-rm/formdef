@@ -25,13 +25,15 @@ import type { Catalog } from '../kinds/create-catalog'
 import { displayKindOf } from '../kinds/display-kind-of'
 import { kindOf } from '../kinds/kind-of'
 import type { ValueType } from '../kinds/value-type'
-import { nestValues, type ValuePath } from '../nest-values'
+import type { ValuePath } from '../nest-values'
 import { repeatsOf } from '../repeats-of'
 import { resolveFixedText } from '../resolve-fixed-text'
 import { resolveNumberedText } from '../resolve-numbered-text'
 import type { Text } from '../text'
 import type { DocumentValidator } from '../validate/create-validator'
 import type { VaryingText } from '../varying-text'
+import { fillEmptyValues } from './fill-empty-values'
+import { fillLevel } from './fill-level'
 import { formatText, formatTextWithoutLinks } from './format-text'
 import { kindPropsOf } from './kind-props-of'
 
@@ -47,7 +49,7 @@ export type DocumentConfig = {
 }
 
 type Level = Pick<DocumentConfig, 'fields' | 'layout'>
-type Parts = Omit<DocumentConfig, 'schema'>
+type Parts = Omit<DocumentConfig, 'schema' | 'defaultValues'>
 
 type Build = {
   catalog: Catalog<unknown, ValueType>
@@ -165,14 +167,6 @@ const layoutOf = (items: readonly DocumentItem[], build: Build): unknown[] =>
     ]
   })
 
-const newEntryOf = (repeat: RepeatItem, build: Build): Entry =>
-  Object.fromEntries(
-    fieldsOf(repeat.items).map((field) => [
-      field.key,
-      kindOf(build.catalog, field).valueType.emptyValue,
-    ]),
-  )
-
 // The renderer names an entry's place as `s1.r1[0].f2`; keys hold no dot or bracket, so the
 // index after the repeat's path tells the entry.
 const entryIndexOf = (place: string, repeatPath: string): number | undefined => {
@@ -206,7 +200,7 @@ const frameProps = (repeat: RepeatItem, build: Build): Entry => ({
 
 const repeatEntry = (repeat: RepeatItem, build: Build): Entry => ({
   item: levelOf(repeat.items, { ...build, answersOf: entryAnswersOf(repeat, build) }),
-  newItem: () => newEntryOf(repeat, build),
+  newItem: () => fillLevel(repeat.items, { given: undefined, catalog: build.catalog }),
   addLabel: textOf(repeat.addLabel, build),
   removeLabel: (_entry: unknown, index: number) => numberedTextOf(repeat.removeLabel, build)(index),
   props: frameProps(repeat, build),
@@ -222,20 +216,6 @@ function levelOf(items: readonly DocumentItem[], build: Build): Level {
     layout: layoutOf(items, build),
   }
 }
-
-const emptyValuesOf = (
-  items: readonly DocumentItem[],
-  build: Build,
-): { path: ValuePath; value: unknown }[] => [
-  ...fieldsOf(items).map((field) => ({
-    path: [...build.path, field.key],
-    value: kindOf(build.catalog, field).valueType.emptyValue,
-  })),
-  ...repeatsOf(items).map((repeat) => ({
-    path: [...build.path, repeat.key],
-    value: Array.from({ length: repeat.min ?? 0 }, () => newEntryOf(repeat, build)),
-  })),
-]
 
 // A step shows by its condition and the jumps before it, and submits on a jump that ends the form,
 // which the evaluation follows.
@@ -260,7 +240,6 @@ const steppedConfig = (
 ): Parts => {
   const stepBuild = (step: DocumentStep): Build => ({ ...build, path: [step.key] })
   return {
-    defaultValues: nestValues(steps.flatMap((step) => emptyValuesOf(step.items, stepBuild(step)))),
     fields: Object.fromEntries(
       steps.map((step) => [step.key, levelOf(step.items, stepBuild(step))]),
     ),
@@ -269,10 +248,7 @@ const steppedConfig = (
   }
 }
 
-const plainConfig = (items: readonly DocumentItem[], build: Build): Parts => ({
-  defaultValues: nestValues(emptyValuesOf(items, build)),
-  ...levelOf(items, build),
-})
+const plainConfig = (items: readonly DocumentItem[], build: Build): Parts => levelOf(items, build)
 
 // Every condition and derived prop of a render reads the same values object, which the form
 // replaces on each change, so one evaluation per values object serves them all.
@@ -320,5 +296,9 @@ export function documentConfig(
     document.steps === undefined
       ? plainConfig(document.items, build)
       : steppedConfig({ steps: document.steps, display: document.display }, build)
-  return { schema, ...parts }
+  return {
+    schema,
+    defaultValues: fillEmptyValues(document, { given: undefined, catalog }),
+    ...parts,
+  }
 }

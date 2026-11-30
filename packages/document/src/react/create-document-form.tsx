@@ -1,5 +1,7 @@
 import type { FormProps, Validation } from '@formdef/core'
-import { type ComponentType, type ReactNode, useState } from 'react'
+import { type ComponentType, type ReactNode, useMemo, useState } from 'react'
+
+import type { DocumentValues } from '../document-values'
 
 import { NO_ANSWERS } from '../evaluate/no-answers'
 import type { FormDocument } from '../form-document'
@@ -18,6 +20,7 @@ import { type DocumentConfig, documentConfig } from './document-config'
 import type { DocumentForm } from './document-form'
 import { endingLayoutOf } from './ending-layout-of'
 import { EndingView } from './ending-view'
+import { fillEmptyValues } from './fill-empty-values'
 import { FormError, type FormErrorProps } from './form-error'
 import { StartButton, type StartButtonProps } from './start-button'
 import { SubmitButton, type SubmitButtonProps } from './submit-button'
@@ -133,6 +136,20 @@ const withEnding = (Form: DocumentForm, { registry, layoutOf }: EndingSource): D
     return <Form {...props} options={{ ...props.options, onSubmit }} />
   }
 
+// Stored answers hold only the fields that showed; the others start at their empty values.
+const withEmptyValues = (
+  Form: DocumentForm,
+  fill: (given: unknown) => DocumentValues,
+): DocumentForm =>
+  function DocumentFormWithEmptyValues(props) {
+    const given = props.options?.defaultValues
+    const defaultValues = useMemo(() => (given === undefined ? undefined : fill(given)), [given])
+    if (defaultValues === undefined) {
+      return <Form {...props} />
+    }
+    return <Form {...props} options={{ ...props.options, defaultValues }} />
+  }
+
 type CreatesForms = {
   createForm: (config: DocumentConfig & { validation?: Validation }) => DocumentForm
 }
@@ -143,7 +160,8 @@ type CreatesForms = {
  * plain form. Each field renders with its field kind's widget, label, description and the props
  * its settings give; conditions, required fields and settings that follow an answer update as the
  * answers change. The form validates with {@link createValidator}, so fields that do not show are
- * not validated, and starts with each field's empty value. `onSubmit` receives the form's values,
+ * not validated, and starts with each field's empty value; `options.defaultValues`, such as stored
+ * answers, fill in over them field by field, in each entry of a repeat too. `onSubmit` receives the form's values,
  * which still hold what was entered in fields that no longer show; the validator's `value` holds
  * the answers of the fields that show, which is what a server keeps. Once `onSubmit` is done, the
  * form gives way to the document's ending that applies, which takes the focus; without one that
@@ -202,8 +220,11 @@ export function createDocumentForm(
   )
   // The registry's `createForm` types a config written in code; a document's is known at runtime.
   const registry = catalog.registry as CreatesForms & BlockRenderer
-  const Form = registry.createForm(
-    options.validation === undefined ? config : { ...config, validation: options.validation },
+  const Form = withEmptyValues(
+    registry.createForm(
+      options.validation === undefined ? config : { ...config, validation: options.validation },
+    ),
+    (given) => fillEmptyValues(document, { given, catalog }),
   )
   const Ended =
     options.showsEnding === false || document.endings === undefined

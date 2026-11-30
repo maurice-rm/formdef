@@ -495,6 +495,9 @@ export const Contact = () => (
   answer update as the answers change.
 - The form starts with each field's empty value and validates with the document's
   [validator](/documents/validation-and-answers), so fields that do not show are not validated.
+  To continue from stored answers, pass them as `options.defaultValues`: they fill in over the
+  empty values field by field, so a field they leave out, such as one that did not show when they
+  were stored, still starts with its empty value, in each entry of a repeat too.
 - A document with steps renders through the registered `structure.stepper`, such as the
   [stepper](/widgets/stepper) of the shadcn registry, which submits from the last step.
 - A plain form ends with a submit button when the document gives its label under `submit` at the

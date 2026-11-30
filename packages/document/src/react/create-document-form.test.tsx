@@ -932,6 +932,62 @@ describe('createDocumentForm with steps', () => {
     expect(screen.getByRole('button', { name: 'Submit' })).toBeDefined()
   })
 
+  it('fills stored answers of a form of steps with the empty values of the steps they leave out', async () => {
+    const onSubmit = vi.fn()
+    const twoSteps: FormDocument = {
+      format: 1,
+      steps: [
+        { key: 'building', label: 'Building', items: [houseType] },
+        { key: 'contact', label: 'Contact', items: [field('name', 'text', { label: 'Name' })] },
+      ],
+    }
+    const Form = createDocumentForm(twoSteps, catalog)
+    render(
+      <Form
+        options={{
+          defaultValues: { building: { house: 'o1' } },
+          onSubmit: ({ value }) => onSubmit(value),
+        }}
+      />,
+    )
+
+    await click('Next')
+    await screen.findByRole('button', { name: 'Submit' })
+    await click('Submit')
+
+    expect(onSubmit).toHaveBeenCalledWith({ building: { house: 'o1' }, contact: { name: '' } })
+  })
+
+  it('gives a step without fields no values, as without stored answers', async () => {
+    const onSubmit = vi.fn()
+    const withNotice: FormDocument = {
+      format: 1,
+      steps: [
+        {
+          key: 'welcome',
+          label: 'Welcome',
+          items: [{ type: 'block', key: 'b1', kind: 'notice', settings: { body: 'Hello' } }],
+        },
+        { key: 'contact', label: 'Contact', items: [field('name', 'text', { label: 'Name' })] },
+      ],
+    }
+    const Form = createDocumentForm(withNotice, catalog)
+    render(
+      <Form
+        options={{
+          defaultValues: { contact: { name: 'Ada' } },
+          onSubmit: ({ value }) => onSubmit(value),
+        }}
+      />,
+    )
+
+    await click('Next')
+    await screen.findByRole('button', { name: 'Submit' })
+    await click('Submit')
+
+    expect(onSubmit).toHaveBeenCalledWith({ contact: { name: 'Ada' } })
+  })
+
   it('shows a form error from onSubmitAsync at the top of the step it was submitted from', async () => {
     const twoSteps: FormDocument = {
       format: 1,
@@ -1287,6 +1343,32 @@ describe('createDocumentForm with repeats', () => {
     })
 
     expect(onSubmit).toHaveBeenCalledWith({ residents: [{ name: 'Ada' }] })
+  })
+
+  it('fills stored answers with the empty values of the fields they leave out, in each entry too', async () => {
+    const onSubmit = vi.fn()
+    const Form = createDocumentForm(
+      plain(residents(), field('note', 'text', { label: 'Note' })),
+      catalog,
+    )
+    render(
+      <Form
+        aria-label="Household"
+        options={{
+          defaultValues: { residents: [{ name: 'Ada' }] },
+          onSubmit: ({ value }) => onSubmit(value),
+        }}
+      />,
+    )
+
+    await act(async () => {
+      fireEvent.submit(screen.getByRole('form', { name: 'Household' }))
+    })
+
+    expect(onSubmit).toHaveBeenCalledWith({
+      residents: [{ name: 'Ada', works: '', since: '' }],
+      note: '',
+    })
   })
 
   it("gives a registered array frame the repeat's label, bounds and display", () => {
