@@ -215,7 +215,7 @@ function upNextOf(label: string) {
 
 function runOnWidthOf(index: number, total: number) {
   const share = (total - 1 - index) / (total - 1)
-  return `calc((100cqw - var(--stepper-marker) - 1rem) * ${share} + var(--stepper-marker) + 1rem)`
+  return `calc((100cqw - var(--stepper-marker)) * ${share} + var(--stepper-marker))`
 }
 
 function stateOf(step: StepperStep): StepperItemState {
@@ -492,7 +492,7 @@ function StepperSteps({
               step={step}
               navigable={navigable}
               onSelect={() => goTo(index)}
-              className="flex-col gap-3 pr-4"
+              className={cn('flex-col gap-3', !isLast && 'pr-4')}
             >
               <StepperMarker step={step} kind={marker} index={index} />
               <StepperLabel

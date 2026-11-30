@@ -218,6 +218,18 @@ describe('Stepper', () => {
     })
   })
 
+  it('ends the row of steps flush with the last marker', () => {
+    const Checklist = checklistWith({})
+    const { container } = render(<Checklist />)
+
+    const triggers = container.querySelectorAll(
+      '[data-slot=stepper-steps] [data-slot=stepper-trigger]',
+    )
+    expect(triggers).toHaveLength(2)
+    expect(triggers[0]?.classList).toContain('pr-4')
+    expect(triggers[1]?.classList).not.toContain('pr-4')
+  })
+
   describe('labels', () => {
     const labelOf = (text: string): HTMLElement =>
       screen
@@ -248,6 +260,16 @@ describe('Stepper', () => {
       const text = labelOf('Contact').firstElementChild as HTMLElement
       expect(text.classList).toContain('w-max')
       expect(text.style.maxWidth).toContain('cqw')
+    })
+
+    it('lets the current label run on up to the end of the row, where the last marker ends', () => {
+      const Checklist = checklistWith({ labels: 'current' })
+      render(<Checklist />)
+
+      const text = labelOf('Contact').firstElementChild as HTMLElement
+      expect(text.style.maxWidth).toBe(
+        'calc((100cqw - var(--stepper-marker)) * 1 + var(--stepper-marker))',
+      )
     })
 
     it('measures the run-on width against the steps row itself', () => {
