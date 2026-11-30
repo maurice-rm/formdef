@@ -902,6 +902,69 @@ describe('checkDocument', () => {
       },
     ])
   })
+
+  it('reports a setting of several options with fewer than its fewest', () => {
+    const highlight = defineFieldKind(registry, {
+      name: 'highlight',
+      label: 'Choice with highlights',
+      widget: 'choice',
+      valueType: valueTypes.choice,
+      settings: {
+        options: setting.options({ label: 'Options' }),
+        highlighted: setting.optionList({ label: 'Highlighted', minCount: 1 }),
+      },
+      props: ({ options }) => ({ options }),
+    })
+    const withHighlight = createCatalog(registry, { fields: [...fieldKinds, highlight] })
+    const document = plain({
+      type: 'field',
+      key: 'f1',
+      kind: 'highlight',
+      label: 'Pick',
+      settings: { options: OPTIONS, highlighted: [] },
+    })
+
+    expect(foundIn(document, withHighlight)).toEqual([
+      {
+        code: 'settingLimit',
+        path: 'document.items[0].settings.highlighted',
+        params: { setting: 'highlighted', minCount: 1 },
+      },
+    ])
+  })
+
+  it('reports a condition that compares with an empty list of options', () => {
+    const document = plain(
+      choiceField,
+      {
+        type: 'field',
+        key: 'f2',
+        kind: 'text',
+        label: 'B',
+        visibleWhen: { field: 'f1', op: 'in', value: [] },
+      },
+      {
+        type: 'field',
+        key: 'f3',
+        kind: 'text',
+        label: 'C',
+        visibleWhen: { field: 'f1', op: 'notIn', value: [] },
+      },
+    )
+
+    expect(foundIn(document)).toEqual([
+      {
+        code: 'valueLimit',
+        path: 'document.items[1].visibleWhen.value',
+        params: { op: 'in', minCount: 1 },
+      },
+      {
+        code: 'valueLimit',
+        path: 'document.items[2].visibleWhen.value',
+        params: { op: 'notIn', minCount: 1 },
+      },
+    ])
+  })
 })
 
 describe('checkDocument with languages', () => {

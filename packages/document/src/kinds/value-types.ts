@@ -60,7 +60,7 @@ const isNotBlank = (value: string): boolean => value.trim() !== ''
 const describeText = (value: string): Written => ({ value })
 
 const OPTION = setting.option({ label: 'Option', required: true })
-const OPTION_LIST = setting.optionList({ label: 'Options', required: true })
+const OPTION_LIST = setting.optionList({ label: 'Options', required: true, minCount: 1 })
 const NUMBER = setting.number({ label: 'Number', required: true })
 const DATE = setting.date({ label: 'Date', required: true })
 

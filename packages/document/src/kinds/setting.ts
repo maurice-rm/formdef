@@ -69,7 +69,7 @@ export type Setting<TValue> = {
   min?: number
   /** For a number: the most it may be. */
   max?: number
-  /** For options: the fewest options. */
+  /** For options or a list of them: the fewest options. */
   minCount?: number
   /** Carries the value type; never set at runtime. */
   readonly [SETTING_VALUE]?: TValue
@@ -193,7 +193,14 @@ type Settings = {
    * @typeParam TRequired - Whether the setting must be set; without, its value may be `undefined`.
    */
   optionList: <TRequired extends boolean = false>(
-    options: ValueSettingOptions<TRequired>,
+    options: ValueSettingOptions<TRequired> & {
+      /**
+       * The fewest options.
+       *
+       * @defaultValue no limit
+       */
+      minCount?: number
+    },
   ) => Setting<Filled<string[], TRequired>>
   /**
    * A date as an ISO string, such as the earliest date allowed.

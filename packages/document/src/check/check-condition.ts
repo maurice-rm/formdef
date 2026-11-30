@@ -5,6 +5,7 @@ import { operatorOf } from '../kinds/operator-of'
 import type { Setting } from '../kinds/setting'
 import { checkOptionValues } from './check-option-values'
 import type { CheckWalk } from './check-walk'
+import { countLimitBroken } from './count-limit-broken'
 import type { EarlierField } from './earlier-field'
 import { earlierFieldNamed } from './earlier-field-named'
 import { fitsSettingType } from './fits-setting-type'
@@ -38,6 +39,9 @@ const checkComparedValue = (
 const limitBroken = (value: JsonValue, compares: Setting<unknown>): ValueLimit | undefined => {
   if (typeof value === 'number') {
     return numberLimitBroken(value, compares)
+  }
+  if (Array.isArray(value)) {
+    return countLimitBroken(value, compares)
   }
   const { maxLength } = compares
   if (maxLength === undefined || !isText(value)) {
