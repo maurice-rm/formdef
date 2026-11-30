@@ -1,12 +1,8 @@
+import type { HoldsNonStep, HoldsStep } from './holds-step'
+
 type StepsOnly = 'formdef: a root layout that holds a step holds only steps'
 
-type Step = { step: unknown }
-
-type IsMixed<TEntry> = [Extract<TEntry, Step>] extends [never]
-  ? false
-  : [Exclude<TEntry, Step>] extends [never]
-    ? false
-    : true
+type IsMixed<TEntry> = HoldsStep<TEntry> extends true ? HoldsNonStep<TEntry> : false
 
 /**
  * Checks the root `layout` of a config written as `TConfig`: a layout that holds a step and any

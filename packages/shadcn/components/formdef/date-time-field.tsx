@@ -5,7 +5,11 @@ import { cn } from 'cn'
 import { ClockIcon } from 'lucide-react'
 import { useState } from 'react'
 
-import { type CalendarAttrs, CalendarPopover } from '@/components/formdef/calendar-popover'
+import {
+  type CalendarAttrs,
+  CalendarPopover,
+  type CalendarTriggerVariant,
+} from '@/components/formdef/calendar-popover'
 import { FieldFrame } from '@/components/formdef/field-frame'
 import { Calendar } from '@/components/ui/calendar'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group'
@@ -19,6 +23,7 @@ type DateTimeFieldProps = FieldOf<string> &
     format?: ((iso: string) => string) | undefined
     timeLabel?: string | undefined
     defaultTime?: string | undefined
+    variant?: CalendarTriggerVariant | undefined
     className?: string | undefined
   }
 
@@ -40,6 +45,7 @@ export const DateTimeField = ({
   format = asIs,
   timeLabel = TIME,
   defaultTime = NOON,
+  variant,
   disabled,
   required,
   min,
@@ -70,6 +76,7 @@ export const DateTimeField = ({
           labelId={label === undefined ? undefined : labelIdFor(parts.control.id)}
           text={day === '' ? undefined : format(day)}
           placeholder={placeholder}
+          variant={variant}
           disabled={disabled}
           required={required}
           isOpen={isOpen}

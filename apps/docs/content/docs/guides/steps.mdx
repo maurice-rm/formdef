@@ -173,7 +173,7 @@ A form without steps renders no stepper and ignores them.
 
 | Action | What happens |
 | --- | --- |
-| next | The step is checked against the form's schema. Valid: the next step shows. Invalid: its errors show and its first invalid field takes the focus. |
+| next | The step is checked against the form's schema. Valid: the next step shows. Invalid: its errors show and its first invalid field takes the focus. A function of yours under `validators.onSubmitAsync` does not run here, only when the form is submitted. |
 | next on the last step | The form is submitted. When that fails, the first step holding an error shows and its first invalid field takes the focus. `onSubmitInvalid` still runs. Next again while the submit runs does nothing. |
 | Enter in a field | The same as next. |
 | back | The previous step shows, always. |

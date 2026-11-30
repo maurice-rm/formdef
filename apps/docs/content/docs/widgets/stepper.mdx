@@ -134,7 +134,9 @@ evenly; a step whose text needs more grows beyond it.
 buttons. The rail is at most as tall as the viewport and scrolls on its own beyond that, so its last
 steps stay reachable on a short screen; where the rail collapses, the navigation stays in the flow.
 It sticks to the top of the nearest scrolling ancestor, and an ancestor with `overflow: hidden`
-stops it. Below a fixed header, give it the header's height from the `className`:
+stops it. To keep it below the page's top padding or a fixed header, set the custom property
+`--stepper-sticky-top` from the `className`; the rail sticks that far down and is at most as tall
+as the viewport below it:
 
 ```tsx
 import type { StepperProps } from '@formdef/core'
@@ -145,7 +147,7 @@ const StickyStepper = (props: StepperProps<StepperStepProps>) => (
     {...props}
     variant="rail"
     stickyNav
-    className="**:data-[slot=stepper-nav]:data-[sticky=true]:top-16 **:data-[slot=stepper-nav]:data-[sticky=true]:max-h-[calc(100dvh-4rem)]"
+    className="[--stepper-sticky-top:--spacing(16)]"
   />
 )
 ```

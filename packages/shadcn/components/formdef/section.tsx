@@ -46,7 +46,7 @@ export const Section = ({
     <div
       data-slot="section"
       className={cn(
-        'not-in-data-[slot=field-row]:not-first:border-t not-in-data-[slot=field-row]:not-first:pt-8',
+        'not-in-data-[slot=field-row]:not-first:border-t not-in-data-[slot=field-row]:not-first:pt-6',
         className,
       )}
     >

@@ -32,6 +32,11 @@ export type ValueType<
    * no condition may compare with it.
    */
   readonly comparesAs: ComparesAs<TValue> | undefined
+  /**
+   * Prepares a value as it is read, before anything else sees it, such as text trimmed of its
+   * surrounding spaces; a value it does not know it returns as it is.
+   */
+  normalize(value: unknown): unknown
   /** Whether a value has the shape of an answer of this type, such as a value from a request. */
   fits(value: unknown): value is TValue
   /** Whether a value of the right shape holds an answer, such as text that is not blank. */

@@ -135,4 +135,32 @@ describe('DateField', () => {
     expect(trigger().classList).toContain('w-56')
     expect(hiddenValueInputs(container)).toEqual([])
   })
+
+  it("looks like the style's inputs with variant input, with its class name on the box", () => {
+    const Input = formWith({ variant: 'input' })
+    render(<Input />)
+
+    const group = trigger().closest('[data-slot=input-group]')
+    expect(trigger().dataset.slot).toBe('input-group-control')
+    expect(group?.classList).toContain('w-56')
+    expect(trigger().classList).not.toContain('w-56')
+  })
+
+  it('looks like an outline button by default', () => {
+    render(<Form />)
+
+    expect(trigger().closest('[data-slot=input-group]')).toBeNull()
+    expect(trigger().classList).toContain('w-56')
+  })
+
+  // The field pulls its description towards the label only while it is the second to last child.
+  it('keeps the place of its description while the calendar is open', async () => {
+    const { container } = render(<Form />)
+
+    fireEvent.click(trigger())
+    await screen.findByRole('button', { name: /March 14th, 2026/ })
+
+    const description = container.querySelector('[data-slot=field-description]')
+    expect(description?.matches(':nth-last-child(2)')).toBe(true)
+  })
 })

@@ -130,6 +130,11 @@ export const catalog = createCatalog(registry, { valueTypes: [address], fields: 
 - `emptyValue` is the value a field starts with, which counts as no answer.
 - `fits` tells a value of the right shape, such as one that comes with a request. The validator
   reports a value that does not fit as `type`.
+- `normalize` prepares a value as it is read, before `fits`, the rules, conditions and
+  placeholders see it and before the validator returns it. It receives the value as given, of any
+  shape, and returns one it does not know as it is. `text`, `decimal` and `date` trim surrounding
+  spaces this way, so a pasted ` name@example.com ` passes `rule.email()`. Without it, a value
+  stays as given.
 - `isFilled` tells whether a value of the right shape is an answer, for `required` and for the
   operators `isFilled` and `isEmpty`. Without it, every value of the right shape is one.
 - `describe` gives the answer as [`describeAnswers`](/documents/validation-and-answers#describing-answers)
@@ -279,7 +284,7 @@ against them.
 | `setting.boolean` | a switch, such as whether a text has several lines | none |
 | `setting.options` | the choices of a choice field, each a `value` the builder generates, a `label`, an optional `description` and an optional `score` for computed values | `minCount` |
 | `setting.option` | the value of one of the field's options, such as one preselected | an option of the field |
-| `setting.optionList` | the values of several of the field's options | options of the field |
+| `setting.optionList` | the values of several of the field's options | options of the field, `minCount` |
 | `setting.date` | a date as an ISO string, such as the earliest date allowed | none |
 
 - Every setting takes a `label` and a `description` for the settings panel.
@@ -298,7 +303,7 @@ A rule is a fixed check of a field kind on a filled value. Whether a field is fi
 | --- | --- | --- |
 | `rule.min(min)`, `rule.max(max)` | at least, at most the bound | numbers and decimals |
 | `rule.integer()` | a whole number | numbers and decimals |
-| `rule.decimal()` | a number written with a comma or a dot, such as `120,5` | decimals |
+| `rule.decimal()` | a number written with a comma or a dot, such as `120,5`; with `{ separator: ',' }` or `{ separator: '.' }` only with that one, so a German form rejects `20.000` instead of accepting it as 20 | decimals |
 | `rule.maxLength(maxLength)` | at most so many characters | text |
 | `rule.minCount(minCount)`, `rule.maxCount(maxCount)` | at least, at most so many choices | choices |
 | `rule.earliest(earliest)`, `rule.latest(latest)` | on or after, on or before the date, by day | dates |

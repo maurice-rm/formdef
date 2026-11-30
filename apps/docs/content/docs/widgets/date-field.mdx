@@ -46,6 +46,7 @@ export const BookingForm = createForm({
 | `format` | Turns the ISO date into the text on the button. Without it, the button shows the ISO date. |
 | `min`, `max` | The first and last day that can be picked, as ISO dates. Any other string throws. |
 | `placeholder` | The text on the button while no day is picked. |
+| `variant` | `outline`, the default, shows an outline button, as shadcn's date picker does. `input` shows the trigger in the style's input box, like the inputs and selects beside it; `className` then goes on that box. |
 
 The calendar is shadcn's `Calendar`, and the widget passes on a few of its props, such as
 `captionLayout`, `weekStartsOn` and `locale`.

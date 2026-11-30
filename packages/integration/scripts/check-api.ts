@@ -152,6 +152,7 @@ const ENTRIES: readonly Entry[] = [
       'createDocumentForm',
       'DocumentForm',
       'DocumentFormOptions',
+      'FormErrorProps',
       'StartButtonProps',
       'SubmitButtonProps',
     ],

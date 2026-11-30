@@ -3,7 +3,11 @@
 import { type FieldOf, useFieldParts } from '@formdef/core'
 import { useState } from 'react'
 
-import { type CalendarAttrs, CalendarPopover } from '@/components/formdef/calendar-popover'
+import {
+  type CalendarAttrs,
+  CalendarPopover,
+  type CalendarTriggerVariant,
+} from '@/components/formdef/calendar-popover'
 import { FieldFrame } from '@/components/formdef/field-frame'
 import { Calendar } from '@/components/ui/calendar'
 import { fromIsoDate, outsideBounds, toIsoDate } from '@/lib/formdef/date'
@@ -14,6 +18,7 @@ type DateFieldProps = FieldOf<string> &
   CalendarAttrs & {
     placeholder?: string | undefined
     format?: ((iso: string) => string) | undefined
+    variant?: CalendarTriggerVariant | undefined
     className?: string | undefined
   }
 
@@ -29,6 +34,7 @@ export const DateField = ({
   descriptionPosition,
   placeholder = PICK_A_DATE,
   format = asIs,
+  variant,
   disabled,
   required,
   min,
@@ -56,6 +62,7 @@ export const DateField = ({
         labelId={label === undefined ? undefined : labelIdFor(parts.control.id)}
         text={value === '' ? undefined : format(value)}
         placeholder={placeholder}
+        variant={variant}
         disabled={disabled}
         required={required}
         isOpen={isOpen}

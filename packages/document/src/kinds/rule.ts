@@ -33,6 +33,17 @@ type CustomRule<TValue> = {
   passes: (value: TValue) => boolean
 }
 
+/** What `rule.decimal` takes. */
+type DecimalRule = {
+  /**
+   * The one character that separates the decimals, for a language that groups thousands with the
+   * other: `','` in German, where `20.000` is twenty thousand, `'.'` in English.
+   *
+   * @defaultValue either, a comma or a dot
+   */
+  separator?: ',' | '.'
+}
+
 /** The rules a field kind builds from its settings. */
 type Rules = {
   /** At least `min`, for numbers and decimals; none when `min` is not set. */
@@ -41,8 +52,10 @@ type Rules = {
   max: (max: number | undefined) => Rule<number | string> | undefined
   /** A whole number, as a number or as text. */
   integer: () => Rule<number | string>
-  /** A decimal written with a comma or a dot, such as `120,5`. */
-  decimal: () => Rule<string>
+  /**
+   * A decimal written with a comma or a dot, such as `120,5`, or only with the `separator` given.
+   */
+  decimal: (options?: DecimalRule) => Rule<string>
   /** At most `maxLength` characters; none when `maxLength` is not set. */
   maxLength: (maxLength: number | undefined) => Rule<string> | undefined
   /** At least `minCount` choices; none when `minCount` is not set. */
@@ -70,6 +83,10 @@ type Rules = {
 }
 
 const DECIMAL = /^-?\d+([.,]\d+)?$/
+const DECIMAL_WITH: Readonly<Record<',' | '.', RegExp>> = {
+  ',': /^-?\d+(,\d+)?$/,
+  '.': /^-?\d+(\.\d+)?$/,
+}
 const INTEGER = /^-?\d+$/
 const WHITESPACE = /\s/
 const AT = '@'
@@ -112,7 +129,10 @@ export const rule: Rules = {
     params: {},
     passes: (value) => (typeof value === 'number' ? Number.isInteger(value) : INTEGER.test(value)),
   }),
-  decimal: () => ({ code: 'decimal', params: {}, passes: (value) => DECIMAL.test(value) }),
+  decimal: ({ separator } = {}) => {
+    const pattern = separator === undefined ? DECIMAL : DECIMAL_WITH[separator]
+    return { code: 'decimal', params: {}, passes: (value) => pattern.test(value) }
+  },
   maxLength: (maxLength) =>
     bounded('maxLength', maxLength, (value: string, bound) => value.length <= bound),
   minCount: (minCount) =>

@@ -12,6 +12,7 @@ import { checkOptionValues } from './check-option-values'
 import { checkText } from './check-text'
 import { checkVaryingText } from './check-varying-text'
 import type { CheckWalk } from './check-walk'
+import { countLimitBroken } from './count-limit-broken'
 import { fitsSettingType } from './fits-setting-type'
 import { numberLimitBroken } from './number-limit-broken'
 import { report } from './report'
@@ -25,6 +26,13 @@ type At = { walk: CheckWalk; path: string; name: string; field: Owner; checkText
 
 const reportMismatch = ({ walk, path, name }: At, type: string): void => {
   report(walk, { code: 'settingMismatch', path, params: { setting: name, type } })
+}
+
+const checkCount = (list: readonly unknown[], setting: Setting<unknown>, at: At): void => {
+  const limit = countLimitBroken(list, setting)
+  if (limit !== undefined) {
+    report(at.walk, { code: 'settingLimit', path: at.path, params: { setting: at.name, ...limit } })
+  }
 }
 
 const checkOptionTexts = (option: DocumentOption, { walk, path, checkTextOf }: At): void => {
@@ -48,13 +56,7 @@ const checkOptions = (value: DocumentOption[], setting: Setting<unknown>, at: At
     seen.add(option.value)
     checkOptionTexts(option, { ...at, path: optionPath })
   })
-  if (setting.minCount !== undefined && value.length < setting.minCount) {
-    report(at.walk, {
-      code: 'settingLimit',
-      path: at.path,
-      params: { setting: at.name, minCount: setting.minCount },
-    })
-  }
+  checkCount(value, setting, at)
 }
 
 const checkLength = (value: string, setting: Setting<unknown>, at: At): void => {
@@ -102,12 +104,19 @@ const checkValue = (value: JsonValue, setting: Setting<unknown>, at: At): void =
       checkOptions(value as DocumentOption[], setting, at)
       return
     case 'option':
+      checkOptionValues(
+        value,
+        { field: at.field.key, options: optionValuesOf(at.field) },
+        { walk: at.walk, path: at.path },
+      )
+      return
     case 'optionList':
       checkOptionValues(
         value,
         { field: at.field.key, options: optionValuesOf(at.field) },
         { walk: at.walk, path: at.path },
       )
+      checkCount(value as string[], setting, at)
   }
 }
 

@@ -33,6 +33,18 @@ const SubmitButton = ({ label }: { label: string }): ReactNode => {
 
 const Body = ({ children }: BodyProps): ReactNode => <div data-testid="body">{children}</div>
 
+const Footer = (): ReactNode => {
+  const form = useFormContext()
+
+  return (
+    <footer data-testid="footer">
+      <button type="button" onClick={() => form.handleSubmit()}>
+        Save
+      </button>
+    </footer>
+  )
+}
+
 const widgets = { text: TextField }
 const formComponents = { SubmitButton }
 
@@ -142,6 +154,31 @@ describe('createForm', () => {
     const Bare = createForm(BINDING, signInConfig())
     render(<Bare aria-label="Bare" />)
     expect(screen.getByRole('textbox').parentElement?.parentElement).toBe(screen.getByRole('form'))
+  })
+
+  it('renders its children after the body, inside the form and its context', async () => {
+    const onSubmit = vi.fn()
+    const Wrapped = createForm(
+      BINDING_WITH_BODY,
+      signInConfig({
+        layout: ['email'],
+        onSubmit: ({ value }: { value: unknown }) => onSubmit(value),
+      }),
+    )
+    render(
+      <Wrapped aria-label="Wrapped">
+        <Footer />
+      </Wrapped>,
+    )
+
+    const footer = screen.getByTestId('footer')
+    expect(footer.parentElement).toBe(screen.getByRole('form'))
+    expect(screen.getByTestId('body').nextElementSibling).toBe(footer)
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    })
+    expect(onSubmit).toHaveBeenCalledWith(DEFAULT_VALUES)
   })
 
   it('submits the values through the config, without navigating', async () => {

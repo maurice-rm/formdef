@@ -138,6 +138,34 @@ describe('Row', () => {
     expect(row?.parentElement?.className).toContain('@container')
     expect(row?.querySelectorAll('input')).toHaveLength(2)
   })
+
+  it('is no group of its own without a description', () => {
+    const { container } = render(<Form />)
+    const outer = container.querySelector('[data-slot="field-row"]')?.parentElement
+
+    expect(outer?.getAttribute('role')).toBeNull()
+    expect(outer?.hasAttribute('aria-describedby')).toBe(false)
+  })
+
+  it('shows a description below its fields, across the row, and describes the row as a group by it', () => {
+    const Described = createForm({
+      schema: z.object({ first: z.string(), last: z.string() }),
+      defaultValues: { first: '', last: '' },
+      fields: {
+        first: { widget: 'text', props: { label: 'First name' } },
+        last: { widget: 'text', props: { label: 'Last name' } },
+      },
+      layout: [{ row: ['first', 'last'], props: { description: 'As in your passport' } }],
+    })
+    const { container } = render(<Described />)
+
+    const group = screen.getByRole('group', { description: 'As in your passport' })
+    const row = container.querySelector('[data-slot="field-row"]')
+    const description = screen.getByText('As in your passport')
+    expect(group.contains(row)).toBe(true)
+    expect(row?.contains(description)).toBe(false)
+    expect(row?.compareDocumentPosition(description)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+  })
 })
 
 describe('ArrayFrame', () => {

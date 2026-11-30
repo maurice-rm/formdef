@@ -95,6 +95,56 @@ export const Name = createForm({
 })
 ```
 
+### Sharing a part of a layout
+
+Two forms whose data types differ, such as one that creates a customer with an expiry date and one
+that edits only the contact, can share a section. Check it with `satisfies` against
+[`LayoutOf`](/api/layout-of) for the keys it names, instead of annotating it:
+
+```tsx
+import { createRegistry, type FieldOf, type LayoutOf } from '@formdef/core'
+import { createFormHookContexts } from '@tanstack/react-form'
+import { z } from 'zod'
+const { fieldContext, formContext } = createFormHookContexts()
+const TextField = (_: FieldOf<string> & { label: string }) => null
+const registry = createRegistry({ fieldContext, formContext, widgets: { text: TextField } })
+const { createForm } = registry
+// ---cut---
+type Contact = { name: string; city: string }
+
+const contactSection = {
+  section: 'Customer',
+  layout: [{ row: ['name', 'city'] }],
+} satisfies LayoutOf<typeof registry, Contact>[number]
+
+const contact = { name: z.string(), city: z.string() }
+const contactFields = {
+  name: { widget: 'text', props: { label: 'Name' } },
+  city: { widget: 'text', props: { label: 'City' } },
+} as const
+
+export const CreateCustomer = createForm({
+  schema: z.object({ ...contact, expiresOn: z.string() }),
+  defaultValues: { name: '', city: '', expiresOn: '' },
+  fields: { ...contactFields, expiresOn: { widget: 'text', props: { label: 'Expires on' } } },
+  layout: [contactSection, 'expiresOn'],
+})
+
+export const EditContact = createForm({
+  schema: z.object(contact),
+  defaultValues: { name: '', city: '' },
+  fields: contactFields,
+  layout: [contactSection],
+})
+```
+
+`satisfies` checks the section's keys and props and leaves its type as written, so each form
+checks it again against its own data type. An annotation, `const contactSection:
+LayoutOf<typeof registry, Contact>[number]`, ties it to `Contact` and fits only a form of exactly
+that data type, because a layout entry can hold an inline entry, which receives the handle of its
+own form. For the same reason, a shared part holds no inline entry; when it needs one, build it in
+a function that takes the form's data type as an explicit type argument.
+
 ## Form components and inline entries
 
 Two entries place something that is not a field. Which one fits depends on whether it reads values.
@@ -194,3 +244,40 @@ step, as [Steps](/guides/steps#props-for-the-stepper) shows. `body` takes none, 
 describes it.
 When you build the `<form>` yourself with `Fields`, `body` is not applied: the shell is yours, and
 so is the wrapper.
+
+### Actions outside the body
+
+Everything the layout names renders inside the body. A form in a sheet or a dialog often scrolls
+only its fields while the buttons stay put. Pass those buttons as the form's `children`: they render
+after the body, inside the `<form>` and the form's context, so a submit button there submits the
+form and a form component there reads its state. In a [form of steps](/guides/steps) they render
+after the stepper, and a submit button there moves on like next until the last step.
+
+```tsx
+import { createRegistry, type FieldOf } from '@formdef/core'
+import { createFormHookContexts } from '@tanstack/react-form'
+import { z } from 'zod'
+const { fieldContext, formContext } = createFormHookContexts()
+const TextField = (_: FieldOf<string> & { label: string }) => null
+const { createForm } = createRegistry({ fieldContext, formContext, widgets: { text: TextField } })
+// ---cut---
+const InvitationForm = createForm({
+  schema: z.object({ name: z.string(), email: z.email() }),
+  defaultValues: { name: '', email: '' },
+  fields: {
+    name: { widget: 'text', props: { label: 'Name' } },
+    email: { widget: 'text', props: { label: 'Email' } },
+  },
+})
+
+export const InvitationSheet = () => (
+  <InvitationForm className="flex min-h-0 flex-1 flex-col">
+    <footer className="mt-auto flex justify-end gap-2 border-t p-4">
+      <button type="submit">Invite</button>
+    </footer>
+  </InvitationForm>
+)
+```
+
+Give the body room to scroll in such a container, for example with `min-h-0 flex-1
+overflow-y-auto` on the component you register as `body`.

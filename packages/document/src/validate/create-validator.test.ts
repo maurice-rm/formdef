@@ -286,6 +286,54 @@ describe('createValidator', () => {
     ])
   })
 
+  it('checks text, decimals and dates without their surrounding spaces and returns them trimmed', () => {
+    const document = plain(
+      field('f1', 'text', { settings: { maxLength: 3 } }),
+      field('f2', 'postcode'),
+      field('f3', 'measure'),
+      field('f4', 'date'),
+    )
+    const result = validate(document, {
+      f1: ' abc ',
+      f2: ' 53111\n',
+      f3: ' 12,5 ',
+      f4: ' 2026-03-01 ',
+    })
+
+    expect(result).toEqual({
+      value: { f1: 'abc', f2: '53111', f3: '12,5', f4: '2026-03-01' },
+    })
+  })
+
+  it("prepares an answer by its value type's normalize before anything else reads it", () => {
+    const postalCode = defineValueType({
+      name: 'postalCode',
+      emptyValue: '',
+      fits: (value): value is string => typeof value === 'string',
+      normalize: (value) => (typeof value === 'string' ? value.replaceAll(' ', '') : value),
+      describe: (value) => ({ value }),
+    })
+    const withPostalCode = createCatalog(registry, {
+      valueTypes: [postalCode],
+      fields: [
+        defineFieldKind(registry, {
+          name: 'postal',
+          label: 'Postal code',
+          widget: 'text',
+          valueType: postalCode,
+          rules: () => [
+            rule.custom({ code: 'postcode', passes: (value: string) => /^\d{5}$/.test(value) }),
+          ],
+        }),
+      ],
+    })
+    const result = createValidator(plain(field('f1', 'postal')), withPostalCode)[
+      '~standard'
+    ].validate({ f1: '531 11' })
+
+    expect(result).toEqual({ value: { f1: '53111' } })
+  })
+
   it("checks an answer of a project's value type by its shape and when it counts as filled", () => {
     const postalCode = defineValueType({
       name: 'postalCode',

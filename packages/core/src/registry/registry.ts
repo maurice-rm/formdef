@@ -196,7 +196,12 @@ export interface Registry<
     TSubmitMeta = never,
   >(
     config: TConfig &
-      FormConfigOf<OwnParts<TWidgets, TFormComponents, TStructure>, TSchema, TSubmitMeta> & {
+      FormConfigOf<
+        OwnParts<TWidgets, TFormComponents, TStructure>,
+        TSchema,
+        TSubmitMeta,
+        TConfig extends { layout: infer TLayout } ? TLayout : unknown
+      > & {
         schema: TSchema
         onSubmitMeta?: TSubmitMeta
       } & DescribedLayout<TConfig> &

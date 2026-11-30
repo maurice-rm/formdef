@@ -1,5 +1,5 @@
 import { createFormHook, createFormHookContexts } from '@tanstack/react-form'
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
@@ -209,6 +209,74 @@ describe('createForm with steps', () => {
       })
     })
   }
+
+  it("runs the form's onSubmitAsync on the submit of the form, not on next", async () => {
+    const onSubmitAsync = vi.fn(async () => undefined)
+    const onSubmit = vi.fn()
+    const Checklist = createForm(
+      BINDING,
+      checklistConfig({ validators: { onSubmitAsync }, onSubmit: () => onSubmit() }),
+    )
+    render(<Checklist />)
+
+    await type('Name', 'Ada')
+    await click('Next')
+    await waitFor(() => expect(currentStep()).toBe('Go to Building'))
+    await click('Next')
+    await waitFor(() => expect(currentStep()).toBe('Go to Heating'))
+    expect(onSubmitAsync).not.toHaveBeenCalled()
+
+    await type('Kind', 'gas')
+    await click('Submit')
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
+    expect(onSubmitAsync).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps checking each step with a schema run asynchronously on submit', async () => {
+    const Checklist = createForm(
+      BINDING,
+      checklistConfig({ validation: { mode: 'onSubmit', async: true } }),
+    )
+    render(<Checklist />)
+
+    await click('Next')
+    expect(currentStep()).toBe('Go to Contact')
+
+    await type('Name', 'Ada')
+    await click('Next')
+    expect(currentStep()).toBe('Go to Building')
+  })
+
+  it('keeps checking each step with a callable schema under onSubmitAsync, as ArkType builds one', async () => {
+    const cityRequired = Object.assign(() => undefined, {
+      '~standard': {
+        version: 1,
+        vendor: 'callable',
+        validate: (value: unknown) =>
+          (value as typeof DEFAULT_VALUES).building.city === ''
+            ? { issues: [{ message: 'Enter a city', path: ['building', 'city'] }] }
+            : { value },
+      },
+    })
+    const Checklist = createForm(
+      BINDING,
+      checklistConfig({
+        schema: z.object({
+          contact: z.object({ name: z.string() }),
+          building: z.object({ city: z.string() }),
+          heating: z.object({ kind: z.string() }),
+        }),
+        validators: { onSubmitAsync: cityRequired },
+      }),
+    )
+    render(<Checklist />)
+
+    await click('Next')
+    await waitFor(() => expect(currentStep()).toBe('Go to Building'))
+    await click('Next')
+    await waitFor(() => expect(screen.getByText('Enter a city')).toBeDefined())
+    expect(currentStep()).toBe('Go to Building')
+  })
 
   it('moves on, not submits, when the form element is submitted on a step before the last', async () => {
     const onSubmit = vi.fn()

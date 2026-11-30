@@ -64,6 +64,14 @@ export type ValueTypeDefinition<
   /** Whether a value has the shape of an answer of this type, such as a value from a request. */
   fits: (value: unknown) => value is TValue
   /**
+   * Prepares a value as it is read, before `fits`, the rules, conditions and placeholders see it
+   * and before the validator returns it, such as text trimmed of its surrounding spaces. It
+   * receives the value as given, of any shape, and returns a value it does not know as it is.
+   *
+   * @defaultValue the value as it is
+   */
+  normalize?: (value: unknown) => unknown
+  /**
    * Whether a value of the right shape holds an answer, such as text that is not blank.
    *
    * @defaultValue every value of the right shape is an answer
@@ -110,6 +118,7 @@ const FILL_OPERATORS: Readonly<Record<FillOperator, Operator>> = {
   isEmpty: { holds: (answer) => answer === undefined },
 }
 
+const AS_GIVEN = (value: unknown): unknown => value
 const IS_FILLED = (): boolean => true
 const NO_TEXT = (): string => ''
 const NO_CHOICES = (): readonly string[] => []
@@ -174,6 +183,7 @@ export function defineValueType<
     name,
     emptyValue,
     fits,
+    normalize = AS_GIVEN,
     isFilled = IS_FILLED,
     describe,
     toText = NO_TEXT,
@@ -189,6 +199,7 @@ export function defineValueType<
     readsOptions,
     operators: collectOperators(name, own),
     comparesAs,
+    normalize,
     fits,
     isFilled,
     chosenOf: chosenOfDefined(definition),

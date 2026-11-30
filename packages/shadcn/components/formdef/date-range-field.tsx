@@ -2,7 +2,11 @@
 
 import { type FieldOf, useFieldParts } from '@formdef/core'
 
-import { type CalendarAttrs, CalendarPopover } from '@/components/formdef/calendar-popover'
+import {
+  type CalendarAttrs,
+  CalendarPopover,
+  type CalendarTriggerVariant,
+} from '@/components/formdef/calendar-popover'
 import { FieldFrame } from '@/components/formdef/field-frame'
 import { Calendar } from '@/components/ui/calendar'
 import { fromIsoDate, outsideBounds, toIsoDate } from '@/lib/formdef/date'
@@ -20,6 +24,7 @@ type DateRangeFieldProps = FieldOf<DateRange> &
     format?: ((iso: string) => string) | undefined
     separator?: string | undefined
     numberOfMonths?: number | undefined
+    variant?: CalendarTriggerVariant | undefined
     className?: string | undefined
   }
 
@@ -42,6 +47,7 @@ export const DateRangeField = ({
   format = asIs,
   separator = EN_DASH,
   numberOfMonths = TWO_MONTHS,
+  variant,
   disabled,
   required,
   min,
@@ -77,6 +83,7 @@ export const DateRangeField = ({
         labelId={label === undefined ? undefined : labelIdFor(parts.control.id)}
         text={text}
         placeholder={placeholder}
+        variant={variant}
         disabled={disabled}
         required={required}
         className={className}

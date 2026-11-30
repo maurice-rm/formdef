@@ -1,5 +1,5 @@
 import type { StandardSchemaV1 } from '@tanstack/react-form'
-import type { ComponentPropsWithRef } from 'react'
+import type { ComponentPropsWithRef, ReactNode } from 'react'
 
 import type { FormOptionsOf } from './form-options'
 import type { InferData } from './infer-data'
@@ -45,6 +45,15 @@ export type FormProps<TSchema extends StandardSchemaV1, TSubmitMeta = never> = F
     /** The values the form starts with; they take precedence over the config's. */
     defaultValues?: InferData<TSchema>
   }
+  /**
+   * Content rendered after the form's fields, inside the `<form>` element and the form's context:
+   * after the registered body, or after the stepper in a form of steps. Such as a footer with the
+   * actions of a form in a sheet or dialog that stays put while the fields scroll. A submit button
+   * there submits the form, or in a form of steps moves on like next.
+   *
+   * @defaultValue none
+   */
+  children?: ReactNode
 }
 
 type WithDefaultValues<TSchema extends StandardSchemaV1, TSubmitMeta> = FormProps<

@@ -57,10 +57,12 @@ const isDate = (value: unknown): value is string => {
 
 const isNotBlank = (value: string): boolean => value.trim() !== ''
 
+const trimmed = (value: unknown): unknown => (isString(value) ? value.trim() : value)
+
 const describeText = (value: string): Written => ({ value })
 
 const OPTION = setting.option({ label: 'Option', required: true })
-const OPTION_LIST = setting.optionList({ label: 'Options', required: true })
+const OPTION_LIST = setting.optionList({ label: 'Options', required: true, minCount: 1 })
 const NUMBER = setting.number({ label: 'Number', required: true })
 const DATE = setting.date({ label: 'Date', required: true })
 
@@ -134,6 +136,7 @@ const text: BuiltIn<string, 'text', Written> = defineValueType({
   name: 'text',
   emptyValue: '',
   fits: isString,
+  normalize: trimmed,
   isFilled: isNotBlank,
   describe: describeText,
   toText: asWritten,
@@ -207,6 +210,7 @@ const decimal: BuiltIn<string, 'decimal', Written> = defineValueType({
   name: 'decimal',
   emptyValue: '',
   fits: isString,
+  normalize: trimmed,
   isFilled: isNotBlank,
   describe: describeText,
   toText: asWritten,
@@ -218,6 +222,7 @@ const date: BuiltIn<string, 'date', Written> = defineValueType({
   name: 'date',
   emptyValue: '',
   fits: isDate,
+  normalize: trimmed,
   isFilled: isNotBlank,
   describe: describeText,
   toText: asWritten,

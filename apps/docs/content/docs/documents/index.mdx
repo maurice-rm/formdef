@@ -214,7 +214,7 @@ built-in value types have these:
 | --- | --- | --- |
 | `text` | `isFilled`, `isEmpty` | none |
 | `choice` | `equals`, `notEquals` | an option's value |
-| | `in`, `notIn` | a list of option values |
+| | `in`, `notIn` | a list of at least one option value |
 | | `isFilled`, `isEmpty` | none |
 | `choices` | `includes`, `excludes` | an option's value |
 | | `isFilled`, `isEmpty` | none |
@@ -495,6 +495,9 @@ export const Contact = () => (
   answer update as the answers change.
 - The form starts with each field's empty value and validates with the document's
   [validator](/documents/validation-and-answers), so fields that do not show are not validated.
+  To continue from stored answers, pass them as `options.defaultValues`: they fill in over the
+  empty values field by field, so a field they leave out, such as one that did not show when they
+  were stored, still starts with its empty value, in each entry of a repeat too.
 - A document with steps renders through the registered `structure.stepper`, such as the
   [stepper](/widgets/stepper) of the shadcn registry, which submits from the last step.
 - A plain form ends with a submit button when the document gives its label under `submit` at the
@@ -503,6 +506,11 @@ export const Contact = () => (
   [submit button](/widgets/submit-button); it receives the `label`. Without `submit`, the form has
   no button of its own: the `form` attribute points a button outside it at the form's `id`, as
   above. `checkDocument` reports a `submit` in a form of steps as `misplacedSubmit`.
+- A message for the whole form, which `onSubmitAsync` returns as `form`, such as a failure of the
+  server, shows above the items of a plain form and at the top of each step of a form with steps.
+  The option `formError` renders it with a component of your own; it receives the `message` and
+  must not move the focus, as [Errors from the server](/guides/validation#errors-from-the-server)
+  explains. Without it, the message shows as a plain `<p role="alert">`.
 - `createDocumentForm` throws when [`checkDocument`](/documents/builders#reading-and-checking)
   reports a problem with the document, and `readDocument` throws when the input is no form
   document, naming the path of the first problem.
