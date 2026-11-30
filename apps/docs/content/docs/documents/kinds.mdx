@@ -303,7 +303,7 @@ A rule is a fixed check of a field kind on a filled value. Whether a field is fi
 | --- | --- | --- |
 | `rule.min(min)`, `rule.max(max)` | at least, at most the bound | numbers and decimals |
 | `rule.integer()` | a whole number | numbers and decimals |
-| `rule.decimal()` | a number written with a comma or a dot, such as `120,5` | decimals |
+| `rule.decimal()` | a number written with a comma or a dot, such as `120,5`; with `{ separator: ',' }` or `{ separator: '.' }` only with that one, so a German form rejects `20.000` instead of accepting it as 20 | decimals |
 | `rule.maxLength(maxLength)` | at most so many characters | text |
 | `rule.minCount(minCount)`, `rule.maxCount(maxCount)` | at least, at most so many choices | choices |
 | `rule.earliest(earliest)`, `rule.latest(latest)` | on or after, on or before the date, by day | dates |

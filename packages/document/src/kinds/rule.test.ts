@@ -39,6 +39,18 @@ describe('rule', () => {
     expect(rule.integer().passes('3,5')).toBe(false)
   })
 
+  it('accepts only the separator a decimal is told to have, so 20.000 is no decimal with a comma', () => {
+    const withComma = rule.decimal({ separator: ',' })
+    const withDot = rule.decimal({ separator: '.' })
+
+    expect(withComma.passes('120,5')).toBe(true)
+    expect(withComma.passes('20.000')).toBe(false)
+    expect(withComma.passes('20')).toBe(true)
+    expect(withDot.passes('120.5')).toBe(true)
+    expect(withDot.passes('120,5')).toBe(false)
+    expect(withComma).toMatchObject({ code: 'decimal', params: {} })
+  })
+
   it('checks the length of text and the count of choices', () => {
     expect(rule.maxLength(3)?.passes('abc')).toBe(true)
     expect(rule.maxLength(3)?.passes('abcd')).toBe(false)
