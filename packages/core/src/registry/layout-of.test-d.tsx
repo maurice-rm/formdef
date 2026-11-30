@@ -1,6 +1,7 @@
 import { createFormHookContexts } from '@tanstack/react-form'
 import type { ComponentType } from 'react'
 import { describe, expectTypeOf, it } from 'vitest'
+import { z } from 'zod'
 
 import type { FormHandle } from '../config/form-handle'
 import type { FieldOf } from '../widget/field-of'
@@ -59,6 +60,33 @@ describe('LayoutOf', () => {
       },
     ]
     expectTypeOf(layout).not.toBeAny()
+  })
+
+  it('shares a section checked with satisfies between forms of different data types', () => {
+    const contact = { name: z.string(), city: z.string() }
+    const contactSection = {
+      section: 'Customer',
+      layout: [{ row: ['name', 'city'] }],
+    } satisfies LayoutOf<typeof registry, { name: string; city: string }>[number]
+    const contactFields = {
+      name: { widget: 'text', props: { label: 'Name' } },
+      city: { widget: 'text', props: { label: 'City' } },
+    } as const
+
+    const CreateForm = registry.createForm({
+      schema: z.object({ ...contact, expiresOn: z.string() }),
+      defaultValues: { name: '', city: '', expiresOn: '' },
+      fields: { ...contactFields, expiresOn: { widget: 'text', props: { label: 'Expires on' } } },
+      layout: [contactSection, 'expiresOn'],
+    })
+    const EditForm = registry.createForm({
+      schema: z.object(contact),
+      defaultValues: { name: '', city: '' },
+      fields: contactFields,
+      layout: [contactSection],
+    })
+    expectTypeOf(CreateForm).not.toBeAny()
+    expectTypeOf(EditForm).not.toBeAny()
   })
 
   it('places only form components the registry holds', () => {
