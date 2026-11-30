@@ -27,9 +27,13 @@ export type FormBinding = {
   }
 }
 
-/** The props of a form component: the instance's options and what a `<form>` element takes. */
+/**
+ * The props of a form component: the instance's options, what a `<form>` element takes and the
+ * content after the fields.
+ */
 type FormComponentProps = FormElementProps & {
   options?: Options
+  children?: ReactNode
 }
 
 /** A form config: TanStack's form options plus formdef's own keys. */
@@ -66,6 +70,7 @@ const ConfiguredForm = ({
   config,
   requiredPaths,
   options,
+  children,
   ...formProps
 }: ConfiguredFormProps): ReactNode => {
   const fields = (config.fields ?? {}) as FieldsProps['fields']
@@ -122,6 +127,7 @@ const ConfiguredForm = ({
             stepperProps={stepperPropsOf(config)}
           />
         )}
+        {children}
       </form>
     </form.AppForm>
   )

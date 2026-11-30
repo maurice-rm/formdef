@@ -46,13 +46,16 @@ describe('FormProps', () => {
     expectTypeOf(props).not.toBeAny()
   })
 
-  it('leaves submitting and the content to the form', () => {
+  it('takes children, such as actions rendered after the fields', () => {
+    const props: Props = { children: <button type="submit">Save</button> }
+    expectTypeOf(props).not.toBeAny()
+  })
+
+  it('leaves submitting and inner markup to the form', () => {
     // @ts-expect-error the form submits through its config
     const submit: Props = { onSubmit: () => undefined }
     // @ts-expect-error the form submits through TanStack, not to a URL
     const action: Props = { action: '/sign-in' }
-    // @ts-expect-error the form renders its fields itself
-    const children: Props = { children: null }
     // biome-ignore lint/style/useNamingConvention: React names the key of inner HTML.
     const markup = { __html: '' }
     // @ts-expect-error the form renders its fields itself
@@ -60,7 +63,6 @@ describe('FormProps', () => {
     expectTypeOf(innerHtml).not.toBeAny()
     expectTypeOf(submit).not.toBeAny()
     expectTypeOf(action).not.toBeAny()
-    expectTypeOf(children).not.toBeAny()
   })
 })
 

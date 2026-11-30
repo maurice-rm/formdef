@@ -194,3 +194,40 @@ step, as [Steps](/guides/steps#props-for-the-stepper) shows. `body` takes none, 
 describes it.
 When you build the `<form>` yourself with `Fields`, `body` is not applied: the shell is yours, and
 so is the wrapper.
+
+### Actions outside the body
+
+Everything the layout names renders inside the body. A form in a sheet or a dialog often scrolls
+only its fields while the buttons stay put. Pass those buttons as the form's `children`: they render
+after the body, inside the `<form>` and the form's context, so a submit button there submits the
+form and a form component there reads its state. In a [form of steps](/guides/steps) they render
+after the stepper, and a submit button there moves on like next until the last step.
+
+```tsx
+import { createRegistry, type FieldOf } from '@formdef/core'
+import { createFormHookContexts } from '@tanstack/react-form'
+import { z } from 'zod'
+const { fieldContext, formContext } = createFormHookContexts()
+const TextField = (_: FieldOf<string> & { label: string }) => null
+const { createForm } = createRegistry({ fieldContext, formContext, widgets: { text: TextField } })
+// ---cut---
+const InvitationForm = createForm({
+  schema: z.object({ name: z.string(), email: z.email() }),
+  defaultValues: { name: '', email: '' },
+  fields: {
+    name: { widget: 'text', props: { label: 'Name' } },
+    email: { widget: 'text', props: { label: 'Email' } },
+  },
+})
+
+export const InvitationSheet = () => (
+  <InvitationForm className="flex min-h-0 flex-1 flex-col">
+    <footer className="mt-auto flex justify-end gap-2 border-t p-4">
+      <button type="submit">Invite</button>
+    </footer>
+  </InvitationForm>
+)
+```
+
+Give the body room to scroll in such a container, for example with `min-h-0 flex-1
+overflow-y-auto` on the component you register as `body`.
