@@ -732,17 +732,22 @@
       "name": "row",
       "type": "registry:component",
       "title": "Row",
-      "description": "A formdef structure slot that places its fields side by side once its own container has room.",
+      "description": "A formdef structure slot that places its fields side by side once its own container has room, with an optional description below them.",
       "dependencies": ["@formdef/core@>=0.5.0", "cn"],
-      "registryDependencies": [],
+      "registryDependencies": ["field"],
       "files": [
         {
           "path": "components/formdef/row.tsx",
           "type": "registry:component",
           "target": "@components/formdef/row.tsx"
+        },
+        {
+          "path": "lib/formdef/field-labels.ts",
+          "type": "registry:lib",
+          "target": "@lib/formdef/field-labels.ts"
         }
       ],
-      "docs": "Register it in lib/formdef: structure: { row: Row }. A layout entry { row: ['first', 'last'] } renders through it; it stacks below its container's md width.",
+      "docs": "Register it in lib/formdef: structure: { row: Row }. A layout entry { row: ['first', 'last'] } renders through it; it stacks below its container's md width, and its props take a description shown below the fields.",
       "categories": ["form", "layout"]
     },
     {

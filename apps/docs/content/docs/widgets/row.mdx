@@ -43,6 +43,35 @@ stacks even on a wide screen.
 The fields share the width equally. A `className` passed through the entry's `props` goes on the
 row's flex container.
 
+A hint the fields share, such as how two dates relate, goes in the entry's `description` instead
+of one field's: it shows below the fields across the whole row, and the row becomes a group that
+assistive technology announces with it.
+
+```tsx
+import { createRegistry } from '@formdef/core'
+import { createFormHookContexts } from '@tanstack/react-form'
+import { z } from 'zod'
+import { TextField } from '@/components/formdef/text-field'
+import { Row } from '@/components/formdef/row'
+const { fieldContext, formContext } = createFormHookContexts()
+const { createForm } = createRegistry({ fieldContext, formContext, widgets: { text: TextField }, structure: { row: Row } })
+// ---cut---
+export const StayForm = createForm({
+  schema: z.object({ arrival: z.string(), departure: z.string() }),
+  defaultValues: { arrival: '', departure: '' },
+  fields: {
+    arrival: { widget: 'text', props: { label: 'Arrival' } },
+    departure: { widget: 'text', props: { label: 'Departure' } },
+  },
+  layout: [
+    {
+      row: ['arrival', 'departure'],
+      props: { description: 'Check-in from 3 pm, check-out until 11 am.' },
+    },
+  ],
+})
+```
+
 ## Props
 
 <AutoTypeTable
