@@ -101,7 +101,8 @@ const COLLAPSE_CLASSES: Record<
 
 const RAIL_COLUMNS = 'grid-cols-[14rem_minmax(0,1fr)]'
 
-const STICKY_NAV = 'sticky top-0 -m-1 max-h-dvh self-start overflow-y-auto p-1'
+const STICKY_NAV =
+  'sticky top-[var(--stepper-sticky-top,0px)] -m-1 max-h-[calc(100dvh-var(--stepper-sticky-top,0px))] self-start overflow-y-auto p-1'
 
 const DEFAULT_COLLAPSE: Record<StepperVariant, StepperBreakpoint | 'never'> = {
   steps: 'never',

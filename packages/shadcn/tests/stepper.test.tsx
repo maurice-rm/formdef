@@ -175,6 +175,15 @@ describe('Stepper', () => {
       expect(collapsed?.dataset.sticky).toBeUndefined()
     })
 
+    it('sticks below the offset --stepper-sticky-top sets and keeps within the viewport below it', () => {
+      const Checklist = checklistWith({ variant: 'rail', stickyNav: true })
+      const { container } = render(<Checklist />)
+
+      const [, wide] = navs(container)
+      expect(wide?.classList).toContain('top-[var(--stepper-sticky-top,0px)]')
+      expect(wide?.classList).toContain('max-h-[calc(100dvh-var(--stepper-sticky-top,0px))]')
+    })
+
     it('leaves the navigation in the flow by default and in other variants', () => {
       const Rail = checklistWith({ variant: 'rail' })
       const { container, unmount } = render(<Rail />)
