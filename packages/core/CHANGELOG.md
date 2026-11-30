@@ -1,5 +1,17 @@
 # @formdef/core
 
+## 0.6.0
+
+### Minor Changes
+
+- [#149](https://github.com/maurice-rm/formdef/pull/149) [`1049155`](https://github.com/maurice-rm/formdef/commit/10491550dc2b88428b6b2e4b289e4f2b6df60534) Thanks [@maurice-rm](https://github.com/maurice-rm)! - A form component takes `children`, rendered after its fields inside the `<form>` and the form's context but outside the body, such as the footer of a form in a sheet or dialog.
+
+### Patch Changes
+
+- [#149](https://github.com/maurice-rm/formdef/pull/149) [`1049155`](https://github.com/maurice-rm/formdef/commit/10491550dc2b88428b6b2e4b289e4f2b6df60534) Thanks [@maurice-rm](https://github.com/maurice-rm)! - An error in the root layout of a form without steps names the layout entry that does not fit, no longer a step entry.
+
+- [#149](https://github.com/maurice-rm/formdef/pull/149) [`1049155`](https://github.com/maurice-rm/formdef/commit/10491550dc2b88428b6b2e4b289e4f2b6df60534) Thanks [@maurice-rm](https://github.com/maurice-rm)! - In a form of steps, an `onSubmitAsync` function under `validators` runs only when the form is submitted, no longer on every step's next.
+
 ## 0.5.0
 
 ### Minor Changes

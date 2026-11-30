@@ -1,5 +1,24 @@
 # @formdef/document
 
+## 0.2.0
+
+### Minor Changes
+
+- [#149](https://github.com/maurice-rm/formdef/pull/149) [`1049155`](https://github.com/maurice-rm/formdef/commit/10491550dc2b88428b6b2e4b289e4f2b6df60534) Thanks [@maurice-rm](https://github.com/maurice-rm)! - `rule.decimal` takes a `separator`, so a catalog for a language that groups thousands with a dot accepts only the comma, and `20.000` is no decimal there.
+
+- [#149](https://github.com/maurice-rm/formdef/pull/149) [`1049155`](https://github.com/maurice-rm/formdef/commit/10491550dc2b88428b6b2e4b289e4f2b6df60534) Thanks [@maurice-rm](https://github.com/maurice-rm)! - `createDocumentForm` fills `options.defaultValues`, such as stored answers, with the empty values of the fields they leave out, in each entry of a repeat too, instead of replacing the empty values as a whole.
+
+- [#149](https://github.com/maurice-rm/formdef/pull/149) [`1049155`](https://github.com/maurice-rm/formdef/commit/10491550dc2b88428b6b2e4b289e4f2b6df60534) Thanks [@maurice-rm](https://github.com/maurice-rm)! - `createDocumentForm` shows a message for the whole form from `onSubmitAsync` above the items, or at the top of each step, and takes a component of its own for it as `formError`.
+
+- [#149](https://github.com/maurice-rm/formdef/pull/149) [`1049155`](https://github.com/maurice-rm/formdef/commit/10491550dc2b88428b6b2e4b289e4f2b6df60534) Thanks [@maurice-rm](https://github.com/maurice-rm)! - `checkDocument` reports an `in` or `notIn` condition with an empty list of options as `valueLimit`, and `setting.optionList` takes a `minCount`.
+
+- [#149](https://github.com/maurice-rm/formdef/pull/149) [`1049155`](https://github.com/maurice-rm/formdef/commit/10491550dc2b88428b6b2e4b289e4f2b6df60534) Thanks [@maurice-rm](https://github.com/maurice-rm)! - A value type takes `normalize`, which prepares an answer as it is read; the built-in `text`, `decimal` and `date` trim surrounding spaces, so rules, conditions, placeholders and the validator's `value` see the trimmed answer.
+
+### Patch Changes
+
+- Updated dependencies [[`1049155`](https://github.com/maurice-rm/formdef/commit/10491550dc2b88428b6b2e4b289e4f2b6df60534), [`1049155`](https://github.com/maurice-rm/formdef/commit/10491550dc2b88428b6b2e4b289e4f2b6df60534), [`1049155`](https://github.com/maurice-rm/formdef/commit/10491550dc2b88428b6b2e4b289e4f2b6df60534)]:
+  - @formdef/core@0.6.0
+
 ## 0.1.0
 
 ### Minor Changes
