@@ -1,5 +1,23 @@
 # @formdef/shadcn
 
+## 0.3.0
+
+### Minor Changes
+
+- [#149](https://github.com/maurice-rm/formdef/pull/149) [`1049155`](https://github.com/maurice-rm/formdef/commit/10491550dc2b88428b6b2e4b289e4f2b6df60534) Thanks [@maurice-rm](https://github.com/maurice-rm)! - The date, date range and date-time fields take `variant: 'input'`, which shows their trigger in the style's input box, like the inputs and selects beside it.
+
+- [#149](https://github.com/maurice-rm/formdef/pull/149) [`1049155`](https://github.com/maurice-rm/formdef/commit/10491550dc2b88428b6b2e4b289e4f2b6df60534) Thanks [@maurice-rm](https://github.com/maurice-rm)! - A row takes a `description`, shown below its fields across the row and tied to the row as a group.
+
+- [#149](https://github.com/maurice-rm/formdef/pull/149) [`1049155`](https://github.com/maurice-rm/formdef/commit/10491550dc2b88428b6b2e4b289e4f2b6df60534) Thanks [@maurice-rm](https://github.com/maurice-rm)! - The sticky rail of the stepper keeps the offset the custom property `--stepper-sticky-top` sets, such as the height of a fixed header.
+
+### Patch Changes
+
+- [#149](https://github.com/maurice-rm/formdef/pull/149) [`1049155`](https://github.com/maurice-rm/formdef/commit/10491550dc2b88428b6b2e4b289e4f2b6df60534) Thanks [@maurice-rm](https://github.com/maurice-rm)! - The description of a date or date range field keeps its place while the calendar is open.
+
+- [#149](https://github.com/maurice-rm/formdef/pull/149) [`1049155`](https://github.com/maurice-rm/formdef/commit/10491550dc2b88428b6b2e4b289e4f2b6df60534) Thanks [@maurice-rm](https://github.com/maurice-rm)! - A separated section leaves less room between its line and its title, so the line sits nearer the middle of the gap.
+
+- [#149](https://github.com/maurice-rm/formdef/pull/149) [`1049155`](https://github.com/maurice-rm/formdef/commit/10491550dc2b88428b6b2e4b289e4f2b6df60534) Thanks [@maurice-rm](https://github.com/maurice-rm)! - The row of steps in the stepper ends flush with the last marker, as it starts flush with the first.
+
 ## 0.2.0
 
 ### Minor Changes
