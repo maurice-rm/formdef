@@ -154,7 +154,8 @@ of your own there replaces it.
 
 `onSubmitAsync` runs when the form is submitted, before `onSubmit`. It is where a server's answer
 comes back: return `{ form, fields }`, a message for the whole form and messages per path, and the
-submit stops without calling `onSubmit`.
+submit stops without calling `onSubmit`. In a [form of steps](/guides/steps) a function there runs
+only on that submit, not when a step moves on.
 
 ```tsx
 import { createRegistry, type FieldOf } from '@formdef/core'

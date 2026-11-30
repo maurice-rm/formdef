@@ -4,6 +4,7 @@ import type { FormElementProps } from '../config/form-props'
 import type { BodyProps, StepperProps } from '../config/structure'
 import { Fields, type FieldsProps } from '../render/fields'
 import { warnOnce } from '../render/warn-once'
+import { deferSubmitAsyncToFormSubmit } from './defer-submit-async-to-form-submit'
 import { findRequiredPaths } from './find-required-paths'
 import { firstControlOf } from './first-control-of'
 import { focusControl } from './focus-control'
@@ -67,15 +68,17 @@ const ConfiguredForm = ({
   options,
   ...formProps
 }: ConfiguredFormProps): ReactNode => {
-  const formOptions = formOptionsFor({ config, options })
+  const fields = (config.fields ?? {}) as FieldsProps['fields']
+  const steps = rootStepsOf(config.layout, fields)
+  const mergedOptions = formOptionsFor({ config, options })
+  const formOptions =
+    steps === undefined ? mergedOptions : deferSubmitAsyncToFormSubmit(mergedOptions)
   if (formOptions.defaultValues === undefined) {
     throw new Error(MISSING_DEFAULT_VALUES)
   }
 
   const form = binding.useAppForm(formOptions)
   const submitStep = useRef<(() => void) | undefined>(undefined)
-  const fields = (config.fields ?? {}) as FieldsProps['fields']
-  const steps = rootStepsOf(config.layout, fields)
   const submitPlain = async (): Promise<void> => {
     await form.handleSubmit()
     // Moving the focus blurs a field, and TanStack clears the form's submit error on that blur.
