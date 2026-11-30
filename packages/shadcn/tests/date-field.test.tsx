@@ -135,4 +135,15 @@ describe('DateField', () => {
     expect(trigger().classList).toContain('w-56')
     expect(hiddenValueInputs(container)).toEqual([])
   })
+
+  // The field pulls its description towards the label only while it is the second to last child.
+  it('keeps the place of its description while the calendar is open', async () => {
+    const { container } = render(<Form />)
+
+    fireEvent.click(trigger())
+    await screen.findByRole('button', { name: /March 14th, 2026/ })
+
+    const description = container.querySelector('[data-slot=field-description]')
+    expect(description?.matches(':nth-last-child(2)')).toBe(true)
+  })
 })

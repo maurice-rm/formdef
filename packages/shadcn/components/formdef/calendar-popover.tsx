@@ -54,34 +54,36 @@ export const CalendarPopover = ({
   const valueId = `${trigger.id}${VALUE_SUFFIX}`
 
   return (
-    <Popover
-      {...(isOpen === undefined ? {} : { open: isOpen })}
-      {...(onOpenChange === undefined ? {} : { onOpenChange })}
-    >
-      <PopoverTrigger
-        render={
-          <Button
-            {...trigger}
-            disabled={disabled}
-            aria-required={required}
-            aria-labelledby={labelId === undefined ? undefined : `${labelId} ${valueId}`}
-            variant="outline"
-            className={cn('justify-start px-2.5 font-normal', className)}
-          />
-        }
+    <div data-slot="calendar-popover" className="contents *:w-full">
+      <Popover
+        {...(isOpen === undefined ? {} : { open: isOpen })}
+        {...(onOpenChange === undefined ? {} : { onOpenChange })}
       >
-        <CalendarIcon data-icon="inline-start" />
-        {text === undefined ? (
-          <span id={valueId} className="text-muted-foreground">
-            {placeholder}
-          </span>
-        ) : (
-          <span id={valueId}>{text}</span>
-        )}
-      </PopoverTrigger>
-      <PopoverContent className="w-auto p-0" align="start" aria-labelledby={trigger.id}>
-        {children}
-      </PopoverContent>
-    </Popover>
+        <PopoverTrigger
+          render={
+            <Button
+              {...trigger}
+              disabled={disabled}
+              aria-required={required}
+              aria-labelledby={labelId === undefined ? undefined : `${labelId} ${valueId}`}
+              variant="outline"
+              className={cn('justify-start px-2.5 font-normal', className)}
+            />
+          }
+        >
+          <CalendarIcon data-icon="inline-start" />
+          {text === undefined ? (
+            <span id={valueId} className="text-muted-foreground">
+              {placeholder}
+            </span>
+          ) : (
+            <span id={valueId}>{text}</span>
+          )}
+        </PopoverTrigger>
+        <PopoverContent className="w-auto p-0" align="start" aria-labelledby={trigger.id}>
+          {children}
+        </PopoverContent>
+      </Popover>
+    </div>
   )
 }

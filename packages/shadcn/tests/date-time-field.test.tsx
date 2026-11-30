@@ -125,7 +125,9 @@ describe('DateTimeField', () => {
   it('puts the class name on the row of both controls and renders no hidden value', () => {
     const { container } = render(<Form />)
 
-    expect(trigger().parentElement?.classList).toContain('max-w-md')
+    const row = time().closest('[data-slot=field] > *')
+    expect(row?.classList).toContain('max-w-md')
+    expect(row?.contains(trigger())).toBe(true)
     expect(hiddenValueInputs(container)).toEqual([])
   })
 })
