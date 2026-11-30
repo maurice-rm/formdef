@@ -122,6 +122,17 @@ describe('DateTimeField', () => {
     expect(screen.getByRole('status').textContent).toBe('2026-03-14T12:00')
   })
 
+  it("looks like the style's inputs with variant input, beside the time input", () => {
+    const Input = formWith('', { variant: 'input' })
+    render(<Input />)
+
+    const group = trigger().closest('[data-slot=input-group]')
+    const row = time().closest('[data-slot=field] > *')
+    expect(trigger().dataset.slot).toBe('input-group-control')
+    expect(group?.contains(time())).toBe(false)
+    expect(row?.contains(group ?? null)).toBe(true)
+  })
+
   it('puts the class name on the row of both controls and renders no hidden value', () => {
     const { container } = render(<Form />)
 

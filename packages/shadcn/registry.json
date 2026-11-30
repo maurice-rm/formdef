@@ -514,7 +514,7 @@
       "title": "Date field",
       "description": "A formdef widget for an ISO date string, built on shadcn's Calendar in a Popover; the day stays the day in every time zone.",
       "dependencies": ["@formdef/core@>=0.5.0", "cn", "lucide-react"],
-      "registryDependencies": ["button", "calendar", "field", "popover"],
+      "registryDependencies": ["button", "calendar", "field", "input-group", "popover"],
       "files": [
         {
           "path": "components/formdef/calendar-popover.tsx",
@@ -566,7 +566,7 @@
       "title": "Date range field",
       "description": "A formdef widget for a range of ISO date strings, built on shadcn's Calendar in a Popover.",
       "dependencies": ["@formdef/core@>=0.5.0", "cn", "lucide-react"],
-      "registryDependencies": ["button", "calendar", "field", "popover"],
+      "registryDependencies": ["button", "calendar", "field", "input-group", "popover"],
       "files": [
         {
           "path": "components/formdef/calendar-popover.tsx",
