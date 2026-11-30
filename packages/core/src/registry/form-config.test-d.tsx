@@ -3,11 +3,13 @@ import type { ComponentType } from 'react'
 import { describe, expectTypeOf, it } from 'vitest'
 import { z } from 'zod'
 
+import type { FormConfigOf } from '../config/form-config-of'
 import type { FormHandle } from '../config/form-handle'
 import type { StepperProps } from '../config/structure'
 import type { FieldOf } from '../widget/field-of'
 import { createRegistry } from './create-registry'
 import type { FormConfig } from './form-config'
+import type { PartsOf } from './registry'
 
 const { fieldContext, formContext } = createFormHookContexts()
 
@@ -211,5 +213,26 @@ describe('FormConfig', () => {
       autoSave: true,
     }
     expectTypeOf(config).not.toBeAny()
+  })
+})
+
+describe('FormConfigOf', () => {
+  type Parts = Omit<PartsOf<typeof registry, never>, 'handle'>
+  type RootLayout<TWritten> = NonNullable<
+    FormConfigOf<Parts, typeof schema, never, TWritten>['layout']
+  >[number]
+  type Step = { step: 'account'; label: 'Account' }
+
+  it('checks a root layout as written without steps as a layout, not as steps', () => {
+    expectTypeOf<'email'>().toExtend<RootLayout<readonly ['email']>>()
+    expectTypeOf<Step>().not.toExtend<RootLayout<readonly ['email']>>()
+  })
+
+  it('checks a root layout as written with a step as steps', () => {
+    expectTypeOf<'email'>().not.toExtend<RootLayout<readonly [Step]>>()
+  })
+
+  it('takes either while the layout is not known', () => {
+    expectTypeOf<'email'>().toExtend<RootLayout<unknown>>()
   })
 })
