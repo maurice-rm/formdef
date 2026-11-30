@@ -103,6 +103,10 @@ const Stepper = ({
   </section>
 )
 
+const FormError = ({ message }: { message: string }): ReactNode => (
+  <p data-testid="form-error">{message}</p>
+)
+
 const Notice = ({ children }: { children: ReactNode }): ReactNode => (
   <aside aria-label="Notice">{children}</aside>
 )
@@ -549,6 +553,31 @@ describe('createDocumentForm without steps', () => {
     expect(onSubmit).toHaveBeenCalledWith({ house: 'o1', name: 'Ada', flats: '' })
   })
 
+  it('shows a form error from onSubmitAsync above the items through the formError option', async () => {
+    const Form = createDocumentForm(plain(field('name', 'text', { label: 'Name' })), catalog, {
+      formError: FormError,
+    })
+    render(
+      <Form
+        aria-label="Order"
+        options={{
+          validators: { onSubmitAsync: async () => ({ form: 'Server unreachable', fields: {} }) },
+        }}
+      />,
+    )
+    expect(screen.queryByTestId('form-error')).toBeNull()
+
+    await act(async () => {
+      fireEvent.submit(screen.getByRole('form', { name: 'Order' }))
+    })
+
+    const error = await screen.findByTestId('form-error')
+    expect(error.textContent).toBe('Server unreachable')
+    expect(error.compareDocumentPosition(screen.getByLabelText('Name'))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    )
+  })
+
   it('validates when the validation option says, here on every change', async () => {
     const document = plain(field('name', 'text', { label: 'Name', required: true }))
     const OnChange = createDocumentForm(document, catalog, { validation: { mode: 'onChange' } })
@@ -901,6 +930,34 @@ describe('createDocumentForm with steps', () => {
 
     expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Building'])
     expect(screen.getByRole('button', { name: 'Submit' })).toBeDefined()
+  })
+
+  it('shows a form error from onSubmitAsync at the top of the step it was submitted from', async () => {
+    const twoSteps: FormDocument = {
+      format: 1,
+      steps: [
+        { key: 'building', label: 'Building', items: [houseType] },
+        { key: 'contact', label: 'Contact', items: [field('name', 'text', { label: 'Name' })] },
+      ],
+    }
+    const Form = createDocumentForm(twoSteps, catalog, { formError: FormError })
+    render(
+      <Form
+        options={{
+          validators: { onSubmitAsync: async () => ({ form: 'Server unreachable', fields: {} }) },
+        }}
+      />,
+    )
+
+    await click('Next')
+    await screen.findByRole('button', { name: 'Submit' })
+    await click('Submit')
+
+    const error = await screen.findByTestId('form-error')
+    expect(error.textContent).toBe('Server unreachable')
+    expect(error.compareDocumentPosition(screen.getByLabelText('Name'))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    )
   })
 
   it('renders the formatting of a step description, without links', () => {

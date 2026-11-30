@@ -503,6 +503,11 @@ export const Contact = () => (
   [submit button](/widgets/submit-button); it receives the `label`. Without `submit`, the form has
   no button of its own: the `form` attribute points a button outside it at the form's `id`, as
   above. `checkDocument` reports a `submit` in a form of steps as `misplacedSubmit`.
+- A message for the whole form, which `onSubmitAsync` returns as `form`, such as a failure of the
+  server, shows above the items of a plain form and at the top of each step of a form with steps.
+  The option `formError` renders it with a component of your own; it receives the `message` and
+  must not move the focus, as [Errors from the server](/guides/validation#errors-from-the-server)
+  explains. Without it, the message shows as a plain `<p role="alert">`.
 - `createDocumentForm` throws when [`checkDocument`](/documents/builders#reading-and-checking)
   reports a problem with the document, and `readDocument` throws when the input is no form
   document, naming the path of the first problem.
