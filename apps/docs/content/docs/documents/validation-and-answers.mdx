@@ -151,7 +151,8 @@ The form and its validator hand over different things:
   given, a repeat's as a list with one object per entry, and each
   [computed value](/documents#computed-values) that counts, worked out again. That
   is what a server keeps: validate what arrives and save `result.value`, not the values as they
-  were sent.
+  were sent. Its answers are prepared by their value type, so text, decimals and dates come
+  without surrounding spaces.
 
 ## Describing answers
 

@@ -130,6 +130,11 @@ export const catalog = createCatalog(registry, { valueTypes: [address], fields: 
 - `emptyValue` is the value a field starts with, which counts as no answer.
 - `fits` tells a value of the right shape, such as one that comes with a request. The validator
   reports a value that does not fit as `type`.
+- `normalize` prepares a value as it is read, before `fits`, the rules, conditions and
+  placeholders see it and before the validator returns it. It receives the value as given, of any
+  shape, and returns one it does not know as it is. `text`, `decimal` and `date` trim surrounding
+  spaces this way, so a pasted ` name@example.com ` passes `rule.email()`. Without it, a value
+  stays as given.
 - `isFilled` tells whether a value of the right shape is an answer, for `required` and for the
   operators `isFilled` and `isEmpty`. Without it, every value of the right shape is one.
 - `describe` gives the answer as [`describeAnswers`](/documents/validation-and-answers#describing-answers)

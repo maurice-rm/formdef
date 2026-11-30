@@ -139,7 +139,7 @@ const nextOrder = (walk: EvaluationWalk): number => walk.shown.length + walk.rep
 
 const walkField = (field: FieldItem, container: Container, walk: EvaluationWalk): void => {
   const kind = kindOf(walk.catalog, field)
-  const value = container.values[field.key]
+  const value = kind.valueType.normalize(container.values[field.key])
 
   const settings = resolveSettings(field, kind, { answers: walk.answers, language: walk.language })
   walk.shown.push({
