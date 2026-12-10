@@ -5,6 +5,11 @@
   "labels": ["dependencies"],
   "packageRules": [
     {
+      "matchDepTypes": ["devDependencies"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "dev dependencies (non-major)"
+    },
+    {
       "matchManagers": ["github-actions"],
       "semanticCommitType": "ci",
       "groupName": "github actions"
